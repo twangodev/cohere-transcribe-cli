@@ -59,7 +59,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
-      - run: uv build
+      - run: uv build --no-sources
 
   release-please:
     needs: [dependencies, lint, format, typecheck, test, build]
@@ -74,9 +74,12 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       sha: ${{ steps.release.outputs.sha }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
+        with:
+          release-type: simple
       - name: Run checks on the release PR
         if: steps.release.outputs.pr != ''
         env:
@@ -97,7 +100,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
-      - run: uv build
+      - run: uv version "$RELEASE_VERSION" --no-sync
+        env:
+          RELEASE_VERSION: ${{ needs.release-please.outputs.version }}
+      - run: uv build --no-sources
       - uses: actions/upload-artifact@v7
         with:
           name: dist
