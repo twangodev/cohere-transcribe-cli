@@ -58,4 +58,5 @@ include = ["src", "README.md", "LICENSE", "pyproject.toml"]
 [dependency-groups]
 dev = [
     "ruff>=0.15.12",
+    "ty>=1.4.0",
 ]

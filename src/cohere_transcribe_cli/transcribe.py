@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 import torch
@@ -13,10 +13,19 @@ from transformers import (
     AutoProcessor,
     AutoTokenizer,
     PreTrainedConfig,
-    PreTrainedModel,
 )
 
 from .audio import TARGET_SR
+
+if TYPE_CHECKING:
+    from transformers import (
+        CohereAsrForConditionalGeneration,
+        CohereAsrV2ForConditionalGeneration,
+    )
+
+    type CohereModel = (
+        CohereAsrForConditionalGeneration | CohereAsrV2ForConditionalGeneration
+    )
 
 
 @dataclass(frozen=True)
@@ -32,7 +41,7 @@ def load_model(
     dtype: torch.dtype,
     *,
     config: PreTrainedConfig | None = None,
-) -> tuple[Any, PreTrainedModel]:
+) -> tuple[Any, CohereModel]:
     """Load the native Transformers implementation for either Cohere ASR generation."""
     if config is None:
         config = AutoConfig.from_pretrained(model_id)
@@ -61,7 +70,7 @@ def load_model(
 @torch.inference_mode()
 def transcribe(
     processor: Any,
-    model: PreTrainedModel,
+    model: CohereModel,
     audio: np.ndarray,
     *,
     language: str | None,
