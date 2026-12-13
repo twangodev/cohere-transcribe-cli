@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from enum import Enum
+from typing import TYPE_CHECKING
 
-import torch
+if TYPE_CHECKING:
+    import torch
 
 
 class Device(str, Enum):
@@ -21,15 +23,10 @@ class Dtype(str, Enum):
     fp32 = "fp32"
 
 
-_DTYPE_MAP = {
-    Dtype.bf16: torch.bfloat16,
-    Dtype.fp16: torch.float16,
-    Dtype.fp32: torch.float32,
-}
-
-
 def resolve(device_opt: Device, dtype_opt: Dtype) -> tuple[str, torch.dtype]:
     """Resolve `auto` device/dtype to concrete values based on hardware."""
+    import torch
+
     if device_opt is Device.auto:
         if torch.cuda.is_available():
             device = "cuda"
@@ -43,7 +40,11 @@ def resolve(device_opt: Device, dtype_opt: Dtype) -> tuple[str, torch.dtype]:
     if dtype_opt is Dtype.auto:
         dtype = torch.bfloat16 if device == "cuda" else torch.float32
     else:
-        dtype = _DTYPE_MAP[dtype_opt]
+        dtype = {
+            Dtype.bf16: torch.bfloat16,
+            Dtype.fp16: torch.float16,
+            Dtype.fp32: torch.float32,
+        }[dtype_opt]
     return device, dtype
 
 
