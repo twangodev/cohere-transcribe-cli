@@ -10,6 +10,7 @@ from unittest.mock import ANY, Mock, patch
 
 import torch
 from transformers import BatchFeature
+from typer import unstyle
 from typer.testing import CliRunner
 
 from cohere_transcribe_cli import cli
@@ -58,7 +59,7 @@ class TranscribeCliTests(unittest.TestCase):
         result = self.invoke()
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual(result.stdout, text + "\n")
-        self.assertIn("reassembled 2 chunks", result.stderr)
+        self.assertIn("reassembled 2 chunks", unstyle(result.stderr))
         model_id = "CohereLabs/cohere-transcribe-2.0"
         self.load_config.assert_called_once_with(model_id)
         self.load_tokenizer.assert_called_once_with(
@@ -196,7 +197,7 @@ class TranscribeCliTests(unittest.TestCase):
                 self.config.model_type = kind
                 result = self.invoke("-m", "./local", *options)
                 self.assertNotEqual(result.exit_code, 0)
-                self.assertIn(hint, result.stderr)
+                self.assertIn(hint, unstyle(result.stderr))
                 self.assertEqual(result.stdout, "")
                 self.load_model.assert_not_called()
 

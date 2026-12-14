@@ -1,6 +1,6 @@
 [project]
 name = "cohere-transcribe-cli"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Local speech-to-text CLI for Cohere Transcribe 2, Nano, and the original Transcribe."
 readme = "README.md"
 license = "MIT"
@@ -49,13 +49,23 @@ cohere = "cohere_transcribe_cli.cli:app"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.version]
+path = "src/cohere_transcribe_cli/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/cohere_transcribe_cli"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "README.md", "LICENSE", "pyproject.toml"]
 
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "src/cohere_transcribe_cli/__init__.py" },
+]
+
 [dependency-groups]
 dev = [
     "ruff>=0.15.12",
+    "ty>=1.4.0",
 ]
