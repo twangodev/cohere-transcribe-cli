@@ -135,7 +135,6 @@ wheels = [
 
 [[package]]
 name = "cohere-transcribe-cli"
-version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "accelerate" },
