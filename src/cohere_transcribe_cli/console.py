@@ -8,7 +8,6 @@ from typing import ContextManager
 import typer
 from rich.console import Console
 
-stdout = Console()
 stderr = Console(stderr=True)
 
 

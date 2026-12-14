@@ -1,7 +1,7 @@
 [project]
 name = "cohere-transcribe-cli"
 version = "0.1.0"
-description = "Local CLI for Cohere Transcribe (open-source 2B Conformer ASR)."
+description = "Local speech-to-text CLI for Cohere Transcribe 2, Nano, and the original Transcribe."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -30,15 +30,17 @@ dependencies = [
     "rich>=15.0.0",
     "sentencepiece>=0.2.1",
     "soundfile>=0.13.1",
-    "torch>=2.11.0",
-    "transformers>=5.4",
+    # The torchaudio 2.11.1 wheel uses symbols introduced in PyTorch 2.13.
+    "torch>=2.13.0",
+    "transformers[audio]>=5.27.0",
     "typer>=0.25.1",
 ]
 
 [project.urls]
 Homepage = "https://github.com/twangodev/cohere-transcribe-cli"
 Issues = "https://github.com/twangodev/cohere-transcribe-cli/issues"
-Model = "https://huggingface.co/CohereLabs/cohere-transcribe-03-2026"
+Model = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0"
+Nano = "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"
 
 [project.scripts]
 cohere = "cohere_transcribe_cli.cli:app"
