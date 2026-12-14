@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Publish an existing GitHub release to PyPI (e.g. v0.2.0). Leave blank for checks only.
+        type: string
 
 permissions:
   contents: read
@@ -63,7 +67,7 @@ jobs:
 
   release-please:
     needs: [dependencies, lint, format, typecheck, test, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release_tag != '')
     runs-on: ubuntu-latest
     concurrency: release-please
     permissions:
@@ -71,30 +75,42 @@ jobs:
       issues: write
       pull-requests: write
       actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      sha: ${{ steps.release.outputs.sha }}
+      ref: ${{ steps.release.outputs.sha || steps.retry.outputs.ref }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
+        if: github.event_name == 'push'
         with:
           release-type: python
       - name: Run checks on the release PR
         if: steps.release.outputs.pr != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RELEASE_BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
-        run: gh workflow run python.yml --ref "$RELEASE_BRANCH"
+          RELEASE_PR: ${{ steps.release.outputs.pr }}
+        run: |
+          branch=$(jq -er .headBranchName <<< "$RELEASE_PR")
+          gh workflow run python.yml --ref "$branch"
+      - name: Verify the requested GitHub release
+        id: retry
+        if: inputs.release_tag != ''
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft | grep -qx false
+          echo "ref=refs/tags/$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
   distributions:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: needs.release-please.outputs.ref != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.sha }}
+          ref: ${{ needs.release-please.outputs.ref }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
         with:
